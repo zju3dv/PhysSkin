@@ -41,6 +41,7 @@
   <a href="#overview">Overview</a> &nbsp; / &nbsp;
   <a href="#method">Method</a> &nbsp; / &nbsp;
   <a href="#installation">Installation</a> &nbsp; / &nbsp;
+  <a href="#inference">Inference</a> &nbsp; / &nbsp;
   <a href="#visualization">Visualization</a> &nbsp; / &nbsp;
   <a href="#citation">Citation</a>
 </p>
@@ -104,17 +105,67 @@ The framework combines a transformer-based shape encoder, a cross-attention fiel
 
 ## 🛠️ Installation
 
-The code was tested with Python 3.11, PyTorch 2.7.1, NumPy 1.26.4, PyTorch Lightning 1.6.4, and `conflictfree` 0.1.8.
+For mesh inference, use Python 3.11 and install PyTorch for your device. The example below uses the CUDA 11.8 build. Use the CPU build of PyTorch on a machine without CUDA.
 
 ```bash
-python -m pip install "pip<24.1"
-pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cu118
-pip install -r requirements.txt
+python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cu118
+python -m pip install -r requirements-inference.txt
 ```
+
+<a name="checkpoint"></a>
+
+## 📦 Checkpoints
+
+The two PhysSkin models share one shape encoder. Download the encoder and the model you want into `checkpoints/`. With [Git LFS](https://git-lfs.com/) installed, run the following from the repository root to fetch the ShapeNet pair.
+
+```bash
+git lfs install
+git lfs pull --include="checkpoints/shape_encoder.pt,checkpoints/physskin_shapenet_epoch10.pt"
+```
+
+| Model | File | Purpose |
+| --- | --- | --- |
+| Shared encoder | [shape_encoder.pt](checkpoints/shape_encoder.pt) | Michelangelo ShapeVAE-256 encoder |
+| `shapenet` (default) | [physskin_shapenet_epoch10.pt](checkpoints/physskin_shapenet_epoch10.pt) | ShapeNet, epoch 10 |
+| `rignet` | [physskin_rignet_epoch150.pt](checkpoints/physskin_rignet_epoch150.pt) | RigNet, epoch 150 |
+
+For both models, run `git lfs pull`. If downloading manually, use the **Download raw file** button on each file page. See [third-party notices](THIRD_PARTY_NOTICES.md) for the encoder source and license.
+
+<a name="inference"></a>
+
+## Mesh inference
+
+Run this command on the included mesh, or replace the OBJ path with your own triangle mesh. The repository samples 8,192 surface points, estimates normals, computes shape tokens in memory, and predicts a field at every mesh vertex. No external encoder checkout, cached latents, or dataset preprocessing is required.
+
+```bash
+python -m physskin.infer data/examples/00000001/10559/models/model_normalized.obj \
+    --model shapenet --output weights.npz
+```
+
+Use `--model rignet` for RigNet. The default device is CUDA when available and CPU otherwise. Use `--device cpu` to force CPU inference. Reduce `--chunk-size` from 4096 to lower peak memory. All chunks are normalized together.
+
+`weights.npz` contains `vertices` in the input coordinate system, triangle indices in `faces`, and a float32 `weights` array of shape `(V, 17)`. Row `i` corresponds to `vertices[i]` in the saved mesh. Each of the first 16 columns is a signed field with unit L2 norm across vertices. The last is a constant rigid mode of value `1 / sqrt(V)`. These fields need no per-vertex softmax.
+
+The same pipeline is available in Python.
+
+```python
+from physskin.infer import infer_mesh
+
+result = infer_mesh("data/examples/00000001/10559/models/model_normalized.obj")
+print(result["weights"].shape)
+```
+
+<a name="visualization"></a>
+
+## 🎬 Visualization
+
+Install `ipywidgets` and `k3d` in your Jupyter environment and open [physskin_vis.ipynb](physskin_vis.ipynb) from the repository root. Set `MODEL` and `MESH_PATH` in the first code cell. The optional `USE_CACHED_INTERIOR` setting reproduces the interior-point workflow on processed examples.
 
 <a name="data"></a>
 
-## 🗂️ Data
+## 🗂️ Training data
+
+Only training and the optional interior-point viewer use the following cached files.
 
 ```text
 <dataset_root>/
@@ -131,21 +182,16 @@ pip install -r requirements.txt
 
 The loader rescales the points to approximately `[-1, 1]`. Data splits are provided in `data/splits`, and processed examples for visualization are included in `data/examples`.
 
-<a name="visualization"></a>
-
-## 🎬 Visualization
-
-```
-physskin_vis.ipynb
-```
-
-The notebook uses `data/examples` by default. A different sample or dataset can be selected with `MODEL_ID` and `DATASET_ROOT`.
-
 <a name="training"></a>
 
 ## 🏋️ Training
 
+After installing PyTorch, install the training dependencies, including PyTorch Lightning 1.6.4 and ConFIG.
+
 ```bash
+python -m pip install "pip<24.1"
+python -m pip install -r requirements.txt
+
 DATASET_ROOT=/path/to/dataset \
 GPU_IDS="0 1" \
 bash scripts/train_physskin.sh
@@ -155,23 +201,16 @@ bash scripts/train_physskin.sh
 
 ## 🧹 Data preprocessing
 
+The training pipeline uses the same `checkpoints/shape_encoder.pt` by default. Set `ENCODER_CHECKPOINT` to use another compatible encoder export. For datasets that already have `norm_pc_normals.npz`, run `python data_process/encode_latents.py --dataset-root /path/to/dataset --category 00000001` to cache only the tokens.
+
 ```bash
 pip install -r data_process/requirements.txt
 
 DATASET_ROOT=/path/to/dataset \
 SAMPLING_PYTHON=/path/to/python \
 RAYTRACING_PYTHON=/path/to/python \
-MICHELANGELO_ROOT=/path/containing/Michelangelo \
-ENCODER_CHECKPOINT=/path/to/shape_encoder.pth \
 bash data_process/process_data.sh 00000001 0
 ```
-
-<a name="checkpoint"></a>
-
-## 📦 Checkpoint
-
-The pretrained checkpoint is stored at `checkpoints/physskin_rignet_epoch150.pt`.
-
 
 <a name="acknowledgements"></a>
 

@@ -4,7 +4,7 @@
 # Portions of this file are adapted from Kaolin Simplicits and Michelangelo.
 # See THIRD_PARTY_NOTICES.md.
 
-"""Point-shape-handle cross-attention network used by the RigNet model."""
+"""Point-shape-handle cross-attention network for the pretrained PhysSkin models."""
 
 from typing import Optional
 
@@ -103,7 +103,7 @@ class PointwiseCrossAttentionBlock(nn.Module):
 
 
 class PhysSkinPointShapeHandleModel(nn.Module):
-    """PhysSkin architecture used by the RigNet checkpoint.
+    """PhysSkin architecture used by the RigNet and ShapeNet checkpoints.
 
     The last output channel is a fixed normalized rigid mode. ``num_handles``
     specifies the learned channels, so the output has ``num_handles + 1``

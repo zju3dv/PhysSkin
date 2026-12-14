@@ -6,3 +6,6 @@ logs/
 checkpoints/*/
 lightning_logs/
 .pytest_cache/
+
+# Local mesh predictions
+/weights.npz

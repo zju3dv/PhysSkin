@@ -1,6 +1,6 @@
 """Encode normalized point clouds into the shape latents used by PhysSkin.
 
-Michelangelo and its pretrained shape encoder checkpoint are required.
+Uses the same bundled shape encoder as mesh inference.
 """
 
 from __future__ import annotations
@@ -12,6 +12,9 @@ from pathlib import Path
 
 import numpy as np
 import torch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from physskin.shape_encoder import DEFAULT_ENCODER, load_shape_encoder
 
 
 def natural_key(path: Path):
@@ -25,15 +28,9 @@ def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset-root", type=Path, required=True)
     parser.add_argument("--category", default="00000001")
-    parser.add_argument(
-        "--michelangelo-root",
-        type=Path,
-        required=True,
-        help="Directory containing the Michelangelo Python package directory",
-    )
-    parser.add_argument(
-        "--encoder-checkpoint", type=Path, required=True
-    )
+    # Keep accepting the old flag for existing preprocessing scripts.
+    parser.add_argument("--michelangelo-root", help=argparse.SUPPRESS)
+    parser.add_argument("--encoder-checkpoint", type=Path, default=DEFAULT_ENCODER)
     parser.add_argument("--device", default="cuda")
     parser.add_argument(
         "--overwrite", action="store_true", help="Recompute existing latents.npz"
@@ -46,22 +43,9 @@ def main():
     category_dir = args.dataset_root / args.category
     if not category_dir.is_dir():
         raise FileNotFoundError(f"Category directory not found: {category_dir}")
-    if not args.encoder_checkpoint.is_file():
-        raise FileNotFoundError(
-            f"Michelangelo encoder checkpoint not found: {args.encoder_checkpoint}"
-        )
-
-    sys.path.insert(0, str(args.michelangelo_root.resolve()))
-    from Michelangelo.michelangelo.models.tsal.sal_perceiver import (  # noqa: E402
-        AlignedShapeLatentEncoder,
-    )
 
     device = torch.device(args.device)
-    encoder = AlignedShapeLatentEncoder().to(device)
-    checkpoint = torch.load(args.encoder_checkpoint, map_location="cpu")
-    state_dict = checkpoint.get("state_dict", checkpoint)
-    encoder.load_state_dict(state_dict, strict=False)
-    encoder.eval()
+    encoder = load_shape_encoder(args.encoder_checkpoint, device)
 
     model_dirs = sorted(
         (path for path in category_dir.iterdir() if path.is_dir()), key=natural_key
@@ -89,7 +73,7 @@ def main():
                 data["normals"], dtype=torch.float32, device=device
             ).unsqueeze(0)
         with torch.no_grad():
-            _, latents = encoder(points, normals)
+            latents = encoder(points, normals)
         sample_dir.mkdir(parents=True, exist_ok=True)
         np.savez(output_path, latents=latents.cpu().numpy())
         print(f"WROTE: {output_path} {tuple(latents.shape)}")

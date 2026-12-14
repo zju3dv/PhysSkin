@@ -11,8 +11,7 @@ fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 : "${DATASET_ROOT:?Set DATASET_ROOT to the dataset root}"
-: "${MICHELANGELO_ROOT:?Set MICHELANGELO_ROOT to the package root}"
-: "${ENCODER_CHECKPOINT:?Set ENCODER_CHECKPOINT to the encoder checkpoint}"
+ENCODER_CHECKPOINT="${ENCODER_CHECKPOINT:-${SCRIPT_DIR}/../checkpoints/shape_encoder.pt}"
 SAMPLING_PYTHON="${SAMPLING_PYTHON:-python}"
 RAYTRACING_PYTHON="${RAYTRACING_PYTHON:-python}"
 MAX_TASKS_PER_GPU="${MAX_TASKS_PER_GPU:-1}"
@@ -102,7 +101,6 @@ CUDA_VISIBLE_DEVICES="${GPU_IDS[0]}" "${SAMPLING_PYTHON}" \
     "${SCRIPT_DIR}/encode_latents.py" \
     --dataset-root "${DATASET_ROOT}" \
     --category "${CATEGORY_ID}" \
-    --michelangelo-root "${MICHELANGELO_ROOT}" \
     --encoder-checkpoint "${ENCODER_CHECKPOINT}" \
     --device cuda
 

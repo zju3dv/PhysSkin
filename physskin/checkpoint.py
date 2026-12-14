@@ -8,11 +8,22 @@ import torch
 from .model import PhysSkinPointShapeHandleModel
 
 
+CHECKPOINT_DIR = Path(__file__).resolve().parents[1] / "checkpoints"
+
+
+def load_checkpoint(path):
+    """Load tensor checkpoints and diagnose missing Git LFS downloads."""
+    path = Path(path).expanduser()
+    if not path.is_file():
+        raise FileNotFoundError(f"Missing checkpoint {path}. Run git lfs pull in PhysSkin.")
+    with path.open("rb") as stream:
+        if stream.read(64).startswith(b"version https://git-lfs.github.com/spec/"):
+            raise ValueError(f"{path} is a Git LFS pointer. Run git lfs pull in PhysSkin.")
+    return torch.load(path, map_location="cpu", weights_only=True)
+
+
 def load_model(checkpoint_path, device="cuda"):
-    checkpoint_path = Path(checkpoint_path).expanduser().resolve()
-    checkpoint = torch.load(
-        checkpoint_path, map_location=device, weights_only=False
-    )
+    checkpoint = load_checkpoint(checkpoint_path)
     config = checkpoint["config"]
     model = PhysSkinPointShapeHandleModel(
         spatial_dimensions=3,
@@ -47,6 +58,8 @@ def predict_weights(model, latents: torch.Tensor, points: torch.Tensor,
     model.set_latent_feature(latents)
     if chunk_size is None:
         return model(points)
+    if chunk_size < 1:
+        raise ValueError("chunk_size must be positive")
     raw_chunks = [
         model.forward_raw_weights(points[start:start + chunk_size])
         for start in range(0, points.shape[0], chunk_size)
