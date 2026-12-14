@@ -1,11 +1,11 @@
 <p align="center">
   <a href="https://zju3dv.github.io/PhysSkin_plus/">
-    <img src="assets/readme/physskin-plus-logo-transparent.png" alt="PhysSkin++" width="360">
+    <img src="assets/readme/physskin-logo.svg" alt="PhysSkin" width="360">
   </a>
 </p>
 
 <h3 align="center">
-  Real-Time and Generalizable Physics-Based Animation<br>
+  PhysSkin: Real-Time and Generalizable Physics-Based Animation<br>
   via Self-Supervised Neural Skinning
 </h3>
 
@@ -25,12 +25,12 @@
   <sub>PhysSkin++ authors · † Corresponding author</sub>
 </p>
 
-<p align="center"><b>PhysSkin++ · arXiv 2026</b> &nbsp; | &nbsp; <b>PhysSkin · CVPR 2026 Highlight</b></p>
+<p align="center"><b>PhysSkin · CVPR 2026 Highlight</b> &nbsp; | &nbsp; <b>PhysSkin++ · arXiv 2026</b></p>
 
 <p align="center">
-  <a href="https://arxiv.org/abs/2610.26067"><img src="https://img.shields.io/badge/PhysSkin%2B%2B-arXiv-B31B1B?style=flat-square" alt="PhysSkin++ paper on arXiv"></a>
   <a href="https://arxiv.org/abs/2603.23194"><img src="https://img.shields.io/badge/PhysSkin-arXiv-B31B1B?style=flat-square" alt="PhysSkin paper on arXiv"></a>
-  <a href="https://zju3dv.github.io/PhysSkin_plus/"><img src="https://img.shields.io/badge/Project-PhysSkin%2B%2B-2878C8?style=flat-square" alt="Project page"></a>
+  <a href="https://zju3dv.github.io/PhysSkin_plus/"><img src="https://img.shields.io/badge/Project-PhysSkin%2B%2B-2878C8?style=flat-square" alt="PhysSkin++ project page"></a>
+  <a href="https://arxiv.org/abs/2610.26067"><img src="https://img.shields.io/badge/PhysSkin%2B%2B-arXiv-B31B1B?style=flat-square" alt="PhysSkin++ paper on arXiv"></a>
   <a href="https://huggingface.co/papers/2610.26067?image-viewer=B81F15613A4EABA144DFC55E0D95B4EA498EE910"><img src="https://img.shields.io/badge/Video-90s_Preview-7355D8?style=flat-square" alt="Watch the 90-second preview"></a>
   <a href="https://huggingface.co/papers/2610.26067"><img src="https://img.shields.io/badge/Hugging_Face-Paper-FFD21E?style=flat-square" alt="Hugging Face paper page"></a>
 </p>
@@ -73,8 +73,8 @@
 
 | Work | Publication | Links |
 | :--- | :--- | :--- |
-| **PhysSkin++** | arXiv 2026 | [arXiv](https://arxiv.org/abs/2610.26067) · [Project](https://zju3dv.github.io/PhysSkin_plus/) · [Hugging Face](https://huggingface.co/papers/2610.26067) |
 | **PhysSkin** | **CVPR 2026 · Highlight** | [arXiv](https://arxiv.org/abs/2603.23194) · [Project](https://zju3dv.github.io/PhysSkin/) |
+| **PhysSkin++** | arXiv 2026 | [arXiv](https://arxiv.org/abs/2610.26067) · [Project](https://zju3dv.github.io/PhysSkin_plus/) · [Hugging Face](https://huggingface.co/papers/2610.26067) |
 
 <details>
 <summary>PhysSkin (CVPR 2026) authors</summary>
@@ -87,7 +87,7 @@ Yuanhang Lei, Tao Cheng, Xingxuan Li, Boming Zhao, Siyuan Huang, Ruizhen Hu, Pet
 
 ## ✨ Overview
 
-PhysSkin++ learns continuous neural skinning fields from static geometry to build compact deformation subspaces. Physics-informed self-supervision enables real-time reduced simulation across diverse shapes without per-object network training or simulation trajectories for supervision.
+PhysSkin learns continuous neural skinning fields from static geometry to build compact deformation subspaces. Physics-informed self-supervision enables real-time reduced simulation across diverse shapes without per-object network training or simulation trajectories for supervision.
 
 The framework supports animation across **meshes, point clouds, NeRFs, and 3D Gaussians**.
 
@@ -222,20 +222,6 @@ This project builds upon [Simplicits](https://github.com/NVIDIAGameWorks/kaolin/
 
 ## 📝 Citation
 
-### 📄 PhysSkin++
-
-```bibtex
-@misc{lei2026physskinplus,
-    title         = {PhysSkin++: Real-Time and Generalizable Physics-Based Animation via Self-Supervised Neural Skinning},
-    author        = {Yuanhang Lei and Baofei Liu and Xingxuan Li and Tao Cheng and Zixuan Wang and Boming Zhao and Yujun Shen and Siyuan Huang and Ruizhen Hu and Peter Yichen Chen and Hujun Bao and Zhaopeng Cui},
-    year          = {2026},
-    eprint        = {2610.26067},
-    archivePrefix = {arXiv},
-    primaryClass  = {cs.CV},
-    url           = {https://arxiv.org/abs/2610.26067}
-}
-```
-
 ### 📄 PhysSkin (CVPR 2026)
 
 ```bibtex
@@ -246,5 +232,19 @@ This project builds upon [Simplicits](https://github.com/NVIDIAGameWorks/kaolin/
     month     = {June},
     year      = {2026},
     pages     = {32357-32366}
+}
+```
+
+### 📄 PhysSkin++
+
+```bibtex
+@misc{lei2026physskingeneralizableselfsupervisedneural,
+      title={PhysSkin++: Generalizable Self-Supervised Neural Skinning for Real-Time Interactive Physics-Based Animation},
+      author={Yuanhang Lei and Baofei Liu and Xingxuan Li and Tao Cheng and Zixuan Wang and Boming Zhao and Yujun Shen and Siyuan Huang and Ruizhen Hu and Peter Yichen Chen and Hujun Bao and Zhaopeng Cui},
+      year={2026},
+      eprint={2610.26067},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2610.26067},
 }
 ```
