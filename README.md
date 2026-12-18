@@ -25,7 +25,7 @@
   <sub>PhysSkin++ authors · † Corresponding author</sub>
 </p>
 
-<p align="center"><b>PhysSkin · CVPR 2026 Highlight</b> &nbsp; | &nbsp; <b>PhysSkin++ · arXiv 2026</b></p>
+<p align="center"><b>PhysSkin · CVPR 2026 Highlight</b> &nbsp; | &nbsp; <b>PhysSkin++ · arXiv 2026</b> &nbsp; | &nbsp; <a href="https://github.com/zju3dv/NeuralCut"><b>NeuralCut · ICLR 2027</b></a></p>
 
 <p align="center">
   <a href="https://arxiv.org/abs/2603.23194"><img src="https://img.shields.io/badge/PhysSkin-arXiv-B31B1B?style=flat-square" alt="PhysSkin paper on arXiv"></a>
@@ -33,6 +33,7 @@
   <a href="https://arxiv.org/abs/2610.26067"><img src="https://img.shields.io/badge/PhysSkin%2B%2B-arXiv-B31B1B?style=flat-square" alt="PhysSkin++ paper on arXiv"></a>
   <a href="https://huggingface.co/papers/2610.26067?image-viewer=B81F15613A4EABA144DFC55E0D95B4EA498EE910"><img src="https://img.shields.io/badge/Video-90s_Preview-7355D8?style=flat-square" alt="Watch the 90-second preview"></a>
   <a href="https://huggingface.co/papers/2610.26067"><img src="https://img.shields.io/badge/Hugging_Face-Paper-FFD21E?style=flat-square" alt="Hugging Face paper page"></a>
+  <a href="https://huggingface.co/yuanhang123/PhysSkin/tree/main/checkpoints"><img src="https://img.shields.io/badge/Hugging_Face-Checkpoints-FFD21E?style=flat-square" alt="Download PhysSkin checkpoints on Hugging Face"></a>
 </p>
 
 <p align="center">
@@ -41,6 +42,7 @@
   <a href="#overview">Overview</a> &nbsp; / &nbsp;
   <a href="#method">Method</a> &nbsp; / &nbsp;
   <a href="#installation">Installation</a> &nbsp; / &nbsp;
+  <a href="#checkpoint">Checkpoints</a> &nbsp; / &nbsp;
   <a href="#inference">Inference</a> &nbsp; / &nbsp;
   <a href="#visualization">Visualization</a> &nbsp; / &nbsp;
   <a href="#citation">Citation</a>
@@ -50,7 +52,9 @@
 
 ## 📰 News
 
+- **[2026-12-18]** PhysSkin checkpoints are now available on [🤗 Hugging Face](https://huggingface.co/yuanhang123/PhysSkin). [Download the weights](#checkpoint) for ShapeNet or RigNet without Git LFS.
 - **[2026-12-18]** Try PhysSkin × NeDO in [PhysStudio’s online simulator](https://zju3dv.github.io/PhysStudio/simulator/index.html). Stretch a soft toy, drop it from different heights, or change the wind direction to see how the flowers bend.
+- **[2026-12-17]** [NeuralCut](https://zju3dv.github.io/NeuralCut/) has been accepted to **[ICLR 2027](https://openreview.net/forum?id=45wFFQOeSK)**! 🎉 It builds on PhysSkin’s reduced-order simulation to model how soft objects deform and separate in real time as they are cut.
 - **[2026-10-30]** PhysSkin is now featured in [PhysStudio](https://github.com/zju3dv/PhysStudio#physskin), our open-source world simulator for physics-based animation. 🌏
 - **[2026-10-19]** [PhysSkin++](https://arxiv.org/abs/2610.26067) is now on arXiv, extending PhysSkin with interactive control, multi-object interaction, and rig-complementary animation.
 - **[2026-08-24]** The PhysSkin code is now available!
@@ -117,20 +121,22 @@ python -m pip install -r requirements-inference.txt
 
 ## 📦 Checkpoints
 
-The two PhysSkin models share one shape encoder. Download the encoder and the model you want into `checkpoints/`. With [Git LFS](https://git-lfs.com/) installed, run the following from the repository root to fetch the ShapeNet pair.
+Download the **shared encoder** and **one PhysSkin model** from [🤗 Hugging Face](https://huggingface.co/yuanhang123/PhysSkin). Save both files in `checkpoints/` at the repository root. For the [mesh inference example](#inference), choose ShapeNet.
+
+| Model | Download | Size |
+| :--- | :--- | ---: |
+| Shared encoder · Michelangelo ShapeVAE-256 | [shape_encoder.pt](https://huggingface.co/yuanhang123/PhysSkin/resolve/main/checkpoints/shape_encoder.pt?download=true) | 256 MB |
+| ShapeNet · epoch 10 (default) | [physskin_shapenet_epoch10.pt](https://huggingface.co/yuanhang123/PhysSkin/resolve/main/checkpoints/physskin_shapenet_epoch10.pt?download=true) | 79 MB |
+| RigNet · epoch 150 | [physskin_rignet_epoch150.pt](https://huggingface.co/yuanhang123/PhysSkin/resolve/main/checkpoints/physskin_rignet_epoch150.pt?download=true) | 76 MB |
+
+If you prefer [Git LFS](https://git-lfs.com/), run these commands from the repository root to fetch the encoder and ShapeNet model.
 
 ```bash
 git lfs install
 git lfs pull --include="checkpoints/shape_encoder.pt,checkpoints/physskin_shapenet_epoch10.pt"
 ```
 
-| Model | File | Purpose |
-| --- | --- | --- |
-| Shared encoder | [shape_encoder.pt](checkpoints/shape_encoder.pt) | Michelangelo ShapeVAE-256 encoder |
-| `shapenet` (default) | [physskin_shapenet_epoch10.pt](checkpoints/physskin_shapenet_epoch10.pt) | ShapeNet, epoch 10 |
-| `rignet` | [physskin_rignet_epoch150.pt](checkpoints/physskin_rignet_epoch150.pt) | RigNet, epoch 150 |
-
-For both models, run `git lfs pull`. If downloading manually, use the **Download raw file** button on each file page. See [third-party notices](THIRD_PARTY_NOTICES.md) for the encoder source and license.
+To fetch both models and the encoder, run `git lfs pull`. See [third-party notices](THIRD_PARTY_NOTICES.md) for the encoder source and license.
 
 <a name="inference"></a>
 
