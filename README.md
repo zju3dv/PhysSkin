@@ -50,6 +50,7 @@
 
 ## 📰 News
 
+- **[2026-12-18]** Try PhysSkin × NeDO in [PhysStudio’s online simulator](https://zju3dv.github.io/PhysStudio/simulator/index.html). Stretch a soft toy, drop it from different heights, or change the wind direction to see how the flowers bend.
 - **[2026-10-30]** PhysSkin is now featured in [PhysStudio](https://github.com/zju3dv/PhysStudio#physskin), our open-source world simulator for physics-based animation. 🌏
 - **[2026-10-19]** [PhysSkin++](https://arxiv.org/abs/2610.26067) is now on arXiv, extending PhysSkin with interactive control, multi-object interaction, and rig-complementary animation.
 - **[2026-08-24]** The PhysSkin code is now available!
